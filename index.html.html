@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Café | تقييم تجربتك</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+:root{--green:#697d63;--brown:#5c4c39;--pale:#d7e0cc;--cream:#f9f5e8;--red:#aa554b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:'Cairo',Arial,sans-serif;background:radial-gradient(circle at 10% 10%,#e8eddf 0,transparent 30%),var(--cream);color:var(--brown);display:grid;place-items:center;padding:24px}
+.card{width:min(100%,570px);background:#fffdf8;border:1px solid #e8e2d4;border-radius:28px;box-shadow:0 22px 70px #5c4c3920;overflow:hidden}
+.top{background:var(--green);color:white;text-align:center;padding:30px 22px 26px;position:relative}
+.badge{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:20px;background:#ffffff20;border:1px solid #ffffff50;font-size:29px;margin-bottom:10px}
+h1{font-size:27px;margin:0;font-weight:800;letter-spacing:.3px}.top p{margin:5px 0 0;color:#f0f3eb;font-size:14px}
+.content{padding:26px 28px 30px}.intro{text-align:center;margin-bottom:22px}.intro h2{font-size:21px;margin:0 0 5px}.intro p{margin:0;color:#8b8578;font-size:13px}
+.group{padding:15px 0;border-bottom:1px solid #eee9df}.label{font-weight:700;font-size:14px;margin-bottom:9px;display:block}
+.stars{display:flex;gap:9px;justify-content:center;direction:ltr}.star{border:0;background:none;font-size:34px;line-height:1;color:#d9d5ca;cursor:pointer;padding:0 3px;transition:.15s}.star.active,.star:hover{color:#e5ad35;transform:scale(1.1)}
+.hint{text-align:center;color:#9b9487;font-size:12px;margin-top:5px;min-height:20px}
+textarea{width:100%;min-height:88px;resize:vertical;border:1px solid #e3ddcf;border-radius:13px;padding:12px;font:inherit;font-size:13px;background:#fffefa;outline:none}textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #697d631c}
+button.submit{width:100%;border:0;border-radius:14px;background:var(--brown);color:white;font:700 16px 'Cairo',sans-serif;padding:14px;margin-top:21px;cursor:pointer;transition:.2s}button.submit:hover{background:var(--green);transform:translateY(-1px)}
+.note{text-align:center;font-size:11px;color:#a29a8d;margin:12px 0 0}.success{display:none;text-align:center;padding:35px 15px}.success .icon{font-size:55px}.success h2{color:var(--green);margin:8px 0}.success p{color:#817a6d;font-size:14px}
+@media(max-width:480px){body{padding:12px}.card{border-radius:22px}.content{padding:22px 19px}.top{padding:25px 15px}.star{font-size:31px}}
+</style>
+</head>
+<body>
+<main class="card">
+<header class="top"><div class="badge">☕</div><h1>SMART CAFÉ</h1><p>لحظاتك الحلوة تبدأ من هنا</p></header>
+<section class="content" id="formArea">
+<div class="intro"><h2>رأيك يهمّنا! 💚</h2><p>ساعدنا نطوّر تجربتك في كل زيارة</p></div>
+<div id="ratingGroups"></div>
+<div class="group"><label class="label" for="comment">ملاحظاتك واقتراحاتك (اختياري)</label><textarea id="comment" placeholder="احكيلنا على تجربتك..."></textarea></div>
+<button class="submit" id="send">إرسال التقييم</button>
+<p class="note">نقدّر وقتك وثقتك في Smart Café</p>
+</section>
+<section class="success" id="success"><div class="icon">💚</div><h2>شكراً على تقييمك!</h2><p>رأيك يهمّنا ويساعدنا نقدّم لك تجربة أفضل دائماً.</p></section>
+</main>
+<script>
+const items=[['overall','كيف تقيّم تجربتك بشكل عام؟'],['food','جودة الطعام والمشروبات'],['service','سرعة الخدمة'],['staff','تعامل الموظفين']];
+const ratings={};
+const root=document.getElementById('ratingGroups');
+items.forEach(([id,title])=>{
+ const box=document.createElement('div');box.className='group';
+ box.innerHTML=`<span class="label">${title}</span><div class="stars" role="group" aria-label="${title}">${[1,2,3,4,5].map(n=>`<button class="star" type="button" data-id="${id}" data-value="${n}" aria-label="${n} نجوم">★</button>`).join('')}</div><div class="hint" id="hint-${id}">اختَر عدد النجوم</div>`;
+ root.appendChild(box);
+});
+const labels=['','سيئ جداً','سيئ','مقبول','جيد','ممتاز'];
+document.querySelectorAll('.star').forEach(btn=>btn.addEventListener('click',()=>{
+ const id=btn.dataset.id, value=Number(btn.dataset.value);ratings[id]=value;
+ document.querySelectorAll(`.star[data-id="${id}"]`).forEach(s=>s.classList.toggle('active',Number(s.dataset.value)<=value));
+ document.getElementById(`hint-${id}`).textContent=labels[value];
+}));
+document.getElementById('send').addEventListener('click',()=>{
+ if(items.some(([id])=>!ratings[id])){alert('فضلاً قيّم جميع البنود بالنجوم قبل الإرسال.');return;}
+ const record={ratings,comment:document.getElementById('comment').value.trim(),createdAt:new Date().toISOString()};
+ const saved=JSON.parse(localStorage.getItem('smartCafeFeedback')||'[]');saved.push(record);localStorage.setItem('smartCafeFeedback',JSON.stringify(saved));
+ document.getElementById('formArea').style.display='none';document.getElementById('success').style.display='block';
+});
+</script>
+</body>
+</html>
